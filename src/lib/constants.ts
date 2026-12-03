@@ -1,18 +1,26 @@
-// All personal data for Sai Vidith's portfolio — sourced from resume + confirmed details
+// All personal data for Sai Vidith's portfolio.
+// Source of truth: the current resume (Dec 2026) and the project repositories.
+// Keep claims here in line with the resume and with what the code actually does.
+
+export const LAST_UPDATED = "December 2026";
 
 export const PERSONAL_INFO = {
   name: "Gouribhatla Sai Vidith",
   shortName: "Sai Vidith",
   handle: "saividith",
-  title: "AI/ML & Backend Engineer",
+  title: "AI & Backend Engineer",
   roles: [
-    "AI/ML Engineer",
+    "AI Engineer",
     "Backend Engineer",
-    "Systems Builder",
+    "Infra Builder",
     "Full-Stack Developer",
   ],
-  bio: "Penultimate-year CSE (Data Science) student building production systems across AI/ML, backend, and infrastructure — from an 8-GPU compute cluster I run myself to RAG pipelines and a 17-year document pipeline built at INCOIS.",
+  bio: "Final-year CSE (Data Science) student who builds and runs software end to end. I operate a distributed GPU compute platform for campus users, built a RAG knowledge assistant and a containerised multi-agent platform, and shipped a GenAI data pipeline at INCOIS. Google Cloud Certified Associate Cloud Engineer.",
+  shortBio:
+    "I build AI products and the backend and infrastructure they run on: GPU clusters, RAG systems, agent platforms and data pipelines.",
+  status: "Open to SDE and AI engineering roles · graduating 2027",
   location: "Hyderabad, India",
+  timezone: "Asia/Kolkata",
   institution: "VNR Vignana Jyothi Institute of Engineering and Technology",
   email: "saividith396@gmail.com",
   domain: "saividith.tech",
@@ -20,124 +28,243 @@ export const PERSONAL_INFO = {
     primary: "https://github.com/sai-vidith",
     secondary: "https://github.com/saividith",
   },
-  linkedin: "https://linkedin.com/in/saividith",
+  linkedin: "https://linkedin.com/in/sai-vidith-b12b0b291",
+  leetcode: "https://leetcode.com/u/saividith",
   resumeUrl: "/SaiVidith_Resume.pdf",
   availableForWork: true,
 };
 
+// Headline numbers shown in the hero / bento grid. Every one is on the resume.
+export const STATS = [
+  { value: 8, suffix: "", prefix: "6–", label: "GPU nodes I run in production" },
+  { value: 17, suffix: " yrs", prefix: "", label: "of reports turned into dictionaries at INCOIS" },
+  { value: 300, suffix: "+", prefix: "", label: "LeetCode problems solved" },
+  { value: 8.87, suffix: "", prefix: "", label: "CGPA, B.Tech CSE (DS)", decimals: 2 },
+];
+
+export const NOW = [
+  { label: "Running", value: "VJ GPU Cluster for campus ML jobs" },
+  { label: "Building", value: "AgarSaaS, my B.Tech major project (drone + ML)" },
+  { label: "Exploring", value: "Agent tooling with MCP and LLM evaluation" },
+];
+
 // ─────────────────────────────────────────────
-// Projects — hero tier (full case-study cards)
+// Projects — featured case studies
 // ─────────────────────────────────────────────
-export const PROJECTS = [
-  {
-    id: "axon",
-    title: "Axon",
-    tagline: "AI-powered second brain — a deployed RAG knowledge assistant",
-    description:
-      "A deployed RAG knowledge system: FastAPI embeds documents via all-MiniLM-L6-v2 into ChromaDB, then routes queries across Groq (LLaMA 3.3) and Gemini. Firebase Auth with per-user Firestore profiles and a rate-limited public API, live on Render + Vercel.",
-    stack: ["FastAPI", "ChromaDB", "HuggingFace", "Groq", "Gemini", "Firebase", "Next.js"],
-    category: "AI/ML",
-    link: "https://github.com/sai-vidith/Smart_Brain",
-    linkLabel: "View Source",
-    highlights: ["RAG architecture", "Multi-model routing (Groq + Gemini)", "Firebase Auth + per-user profiles", "Rate-limited public API"],
-    architecture: {
-      components: ["Next.js Client", "FastAPI Gateway", "MiniLM-L6-v2 Embedder", "ChromaDB", "Groq (LLaMA 3.3)", "Gemini", "Firebase Auth", "Firestore"],
-      flow: "Document Upload → Embed (MiniLM) → ChromaDB Store → User Query → Similarity Search → Route to Groq/Gemini → Grounded Response",
-      decisions: [
-        { choice: "Dual LLM routing (Groq + Gemini)", reason: "Groq for low-latency inference, Gemini as a broader-context fallback — balances speed and capability" },
-        { choice: "ChromaDB over a managed vector DB", reason: "Self-hosted with no per-query cost — sufficient for the current scale of the knowledge base" },
-      ],
-      tradeoffs: "Self-hosted vector DB trades managed scalability for zero marginal cost — fine at current usage, would revisit if query volume grows sharply.",
-    },
-    featured: true,
-  },
-  {
-    id: "ai-business-toolkit",
-    title: "AI Business Tool Kit",
-    tagline: "MCP multi-agent platform — 5 AI microservices in production",
-    description:
-      "A containerised multi-agent AI automation platform built on MCP. A Node.js API gateway routes tasks to an Agent Registry that dispatches work across 5 Docker microservices (Website Generator, Marketing Agent, Image Generator, Analytics, VoiceBot) for end-to-end automated AI workflows.",
-    stack: ["Node.js", "MCP", "Docker", "Redis", "MongoDB", "Nginx", "WebSockets"],
-    category: "AI/ML",
-    link: "https://github.com/sai-vidith/AI-tool-kit",
-    linkLabel: "View Source",
-    highlights: ["5 Docker microservices", "Redis inter-agent queues", "Nginx reverse proxy + rate limiting", "Non-root, resource-constrained containers"],
-    architecture: {
-      components: ["Node.js API Gateway", "Agent Registry", "5 Docker Microservices", "Redis Queue", "MongoDB", "Nginx Reverse Proxy", "WebSocket Layer"],
-      flow: "Client Request → API Gateway → Agent Registry → Redis Queue → Dispatch to Microservice → Process → MongoDB Persist → WebSocket Update",
-      decisions: [
-        { choice: "MCP for agent orchestration", reason: "Standardised tool-use protocol across heterogeneous agents — simpler than a bespoke dispatcher" },
-        { choice: "Non-root containers with per-agent limits", reason: "Isolates blast radius so no single agent can starve cluster resources" },
-      ],
-      tradeoffs: "Redis-based queueing adds a network hop versus direct calls, but decouples agents so one slow service can't block the gateway.",
-    },
-    featured: true,
-  },
+export type Project = {
+  id: string;
+  title: string;
+  tagline: string;
+  description: string;
+  period: string;
+  stack: string[];
+  category: string;
+  link: string;
+  linkLabel: string;
+  secondaryLink?: { href: string; label: string };
+  highlights: string[];
+  metrics: { value: string; label: string }[];
+  architecture: {
+    components: string[];
+    flow: string;
+    decisions: { choice: string; reason: string }[];
+    tradeoffs: string;
+  };
+  featured: boolean;
+  accent: "lime" | "violet" | "cyan" | "amber";
+};
+
+export const PROJECTS: Project[] = [
   {
     id: "gpu-cluster",
     title: "VJ GPU Cluster",
-    tagline: "Distributed Ray compute cluster across 6–8 physical nodes",
+    tagline: "A distributed compute platform that schedules students' ML jobs onto GPUs",
     description:
-      "Architected and operate a production compute cluster using Ray across 6–8 physical nodes — node configuration, resource allocation, job scheduling, and real-time monitoring across heterogeneous hardware. Configured NFS for shared storage, SSH-based passwordless auth between head/worker nodes, and CUDA-aware resource allocation enabling single- and multi-GPU (8-GPU) parallel jobs with live status monitoring via a web UI.",
-    stack: ["Ray", "Python", "Docker", "Linux", "FastAPI", "CUDA", "NFS"],
+      "I architected and operate a Ray cluster across 6–8 physical Linux nodes, live at cluster.vjstartup.com. Jobs are placed on GPU workers by hardware tier (bronze, silver, gold). I own the full stack: a Next.js submission UI, a FastAPI REST backend, PostgreSQL for jobs, users and audit logs, and Redis with WebSockets for live log streaming. It supports multi-GPU PyTorch DDP training and is monitored with Prometheus and Grafana.",
+    period: "Aug 2026 – Present",
+    stack: ["Ray", "FastAPI", "Next.js", "PostgreSQL", "Redis", "WebSockets", "Prometheus", "Grafana", "NFS"],
     category: "Infrastructure",
     link: "https://cluster.vjstartup.com",
-    linkLabel: "Visit Cluster",
-    highlights: ["6–8 physical nodes", "8-GPU parallel job execution", "NFS shared storage", "Live job monitoring web UI"],
+    linkLabel: "Visit live cluster",
+    highlights: [
+      "6–8 physical nodes, designed to scale to 40",
+      "Tier-aware GPU scheduling (bronze / silver / gold)",
+      "Live log streaming over Redis + WebSockets",
+      "Multi-GPU PyTorch DDP training",
+    ],
+    metrics: [
+      { value: "6–8", label: "nodes live" },
+      { value: "40", label: "node design target" },
+      { value: "DDP", label: "multi-GPU training" },
+    ],
     architecture: {
-      components: ["Ray Head Node", "Ray Worker Nodes (6–8)", "NFS Shared Storage", "CUDA Resource Allocator", "FastAPI Monitoring UI"],
-      flow: "Job Submit → Ray Head Scheduler → Resource-Aware Placement → Worker Node(s) → CUDA-aware GPU Allocation → Live Status → Web UI",
+      components: ["Next.js UI", "FastAPI", "PostgreSQL", "Ray head", "GPU workers", "Redis + WS", "Prometheus / Grafana"],
+      flow: "Submit job → FastAPI → PostgreSQL → Ray scheduler → GPU worker by tier → Logs over Redis/WebSockets → UI",
       decisions: [
-        { choice: "Ray over raw Slurm/Kubernetes", reason: "Python-native scheduling — faster iteration for ML workloads across heterogeneous nodes" },
-        { choice: "NFS for shared storage", reason: "Simple, POSIX-compatible shared filesystem across all nodes without extra infrastructure" },
+        { choice: "Ray for scheduling", reason: "Python-native placement for ML jobs across heterogeneous GPUs, without the overhead of running a full orchestrator on lab machines." },
+        { choice: "NFS shared storage", reason: "Datasets and outputs are visible on every node with a plain POSIX filesystem, so jobs run unchanged wherever they land." },
+        { choice: "Hardware tiers as Ray labels", reason: "Users request a tier instead of a machine, so nodes can be added or swapped without changing jobs." },
       ],
-      tradeoffs: "NFS is simpler to operate than a distributed filesystem but scales less far — fine at 6–8 nodes, would need to revisit beyond that.",
+      tradeoffs: "NFS is simple to run but becomes a bottleneck past a few dozen nodes; the 40-node design plans for that.",
     },
     featured: true,
+    accent: "lime",
   },
   {
-    id: "ambulance-detection",
-    title: "Emergency Vehicle Detection",
-    tagline: "Real-time emergency vehicle detection at 25+ FPS with YOLOv8",
+    id: "axon",
+    title: "Axon",
+    tagline: "A “second brain”: ask questions, get answers grounded in your own notes",
     description:
-      "A real-time object detection pipeline using YOLOv8 and PyTorch, training a custom model to identify emergency vehicles in live video streams. Optimised the inference pipeline for real-time throughput and packaged it into a production-ready system with application-level decision logic.",
-    stack: ["YOLOv8", "PyTorch", "OpenCV", "Python"],
-    category: "AI/ML",
-    link: "https://github.com/sai-vidith/Ambulance-Detection-using-YOLOv8",
-    linkLabel: "View Source",
-    highlights: ["Custom-trained YOLOv8 model", "25+ FPS real-time inference", "OpenCV video pipeline", "Application-level decision logic"],
+      "Users save notes and links; each one is embedded into ChromaDB. Questions are answered by an LLM grounded in the user's most relevant notes, with the source titles returned. Firebase tokens are verified in the Next.js API route (with Zod validation) and again in FastAPI, every vector search is filtered by user ID, and low-similarity matches are dropped before prompting. Groq and Gemini sit behind one provider interface.",
+    period: "2026",
+    stack: ["Next.js", "TypeScript", "FastAPI", "ChromaDB", "Firebase", "Groq", "Gemini"],
+    category: "AI / RAG",
+    link: "https://github.com/sai-vidith/Smart_Brain",
+    linkLabel: "View source",
+    highlights: [
+      "Per-user isolation on every vector search",
+      "Token checks in Next.js and again in FastAPI",
+      "Groq + Gemini behind one provider interface",
+      "Rate-limited public API on Vercel + Render",
+    ],
+    metrics: [
+      { value: "2×", label: "auth checks per request" },
+      { value: "2", label: "LLM providers" },
+      { value: "Live", label: "Vercel + Render" },
+    ],
     architecture: {
-      components: ["Video Stream", "OpenCV Frame Extraction", "YOLOv8 Model", "PyTorch Runtime", "Decision Logic", "Alert Output"],
-      flow: "Video Feed → Frame Extraction (OpenCV) → YOLOv8 Inference → Confidence Filtering → Decision Logic → Alert/Output",
+      components: ["Next.js", "API route + Zod", "FastAPI", "Embeddings", "ChromaDB", "Groq / Gemini", "Firestore"],
+      flow: "Save note → Embed → ChromaDB (per user) → Ask → Filtered vector search → Drop weak matches → LLM → Answer + sources",
       decisions: [
-        { choice: "YOLOv8 over two-stage detectors", reason: "Single-stage detection needed to sustain real-time FPS on live video" },
-        { choice: "Custom training on emergency-vehicle data", reason: "Base COCO classes don't distinguish emergency vehicles — required a fine-tuned dataset" },
+        { choice: "Verify auth twice", reason: "The Next.js route and the FastAPI service each check the Firebase token, so the API is safe even if called directly." },
+        { choice: "Similarity cut-off before prompting", reason: "Weak matches are dropped so the model says it doesn't know instead of answering from unrelated notes." },
       ],
-      tradeoffs: "Traded a small amount of accuracy for inference speed by choosing a lighter YOLOv8 variant, prioritising real-time responsiveness.",
+      tradeoffs: "A self-hosted vector store has no per-query cost but needs rebuilding on restart; fine at this scale.",
     },
     featured: true,
+    accent: "violet",
+  },
+  {
+    id: "ai-business-toolkit",
+    title: "AI Business Toolkit",
+    tagline: "A multi-agent platform: one gateway, five containerised AI agents",
+    description:
+      "An MCP-inspired agent registry: a Node.js/Express gateway routes business tasks by capability to five containerised AI agents (website, marketing, image, analytics, voice) that call LLM APIs and return validated JSON. Long-running tasks run asynchronously on Redis queues with heartbeats and result tracking, results persist in MongoDB, and status is pushed to clients over WebSockets.",
+    period: "2025 – 2026",
+    stack: ["Node.js", "Express", "Docker", "Redis", "MongoDB", "Nginx", "JWT", "WebSockets"],
+    category: "AI / Agents",
+    link: "https://github.com/sai-vidith/AI-tool-kit",
+    linkLabel: "View source",
+    highlights: [
+      "Capability-based routing across 5 agents",
+      "Async tasks with Redis queues + heartbeats",
+      "JWT + bcrypt auth, non-root containers",
+      "Nginx reverse proxy with rate limiting",
+    ],
+    metrics: [
+      { value: "5", label: "AI agents" },
+      { value: "Async", label: "Redis task queue" },
+      { value: "JSON", label: "validated outputs" },
+    ],
+    architecture: {
+      components: ["Client", "Nginx", "Express gateway", "Agent registry", "Redis queue", "5 agent containers", "MongoDB"],
+      flow: "Request → Nginx (rate limit) → Gateway (JWT) → Registry picks agent → Redis queue → Agent → Validated JSON → MongoDB → WebSocket update",
+      decisions: [
+        { choice: "Queue instead of direct calls", reason: "A slow agent can't block the gateway, and heartbeats show when a task stalls." },
+        { choice: "One container per agent, non-root", reason: "Each agent is isolated with its own health check and limits." },
+      ],
+      tradeoffs: "The queue adds a hop and some latency, in exchange for isolation and retries.",
+    },
+    featured: true,
+    accent: "cyan",
+  },
+  {
+    id: "nl-to-sql",
+    title: "NL-to-SQL BI Agent",
+    tagline: "Ask a business question in English, get the SQL, the table and a chart",
+    description:
+      "An agent that answers operational questions in plain English with a generated SQL query, the result table, a short explanation and a chart, served through a React app, a Telegram bot and a REST API. It is built to be safe on live data: business rules and schema are grounded in the prompt, every query is checked with a SQLGlot syntax tree, and it runs as a read-only database user with a 10-second timeout and row limits.",
+    period: "2026",
+    stack: ["Python", "FastAPI", "PostgreSQL", "SQLAlchemy", "SQLGlot", "Gemini", "React", "Docker"],
+    category: "AI / Data",
+    link: "https://github.com/sai-vidith/NL-to-SQL",
+    linkLabel: "View source",
+    highlights: [
+      "SQLGlot syntax-tree check on every query",
+      "Read-only DB user, 10 s timeout, row limits",
+      "JWT roles: Admin / Analyst / Viewer + audit log",
+      "Web app, Telegram bot and REST API",
+    ],
+    metrics: [
+      { value: "3", label: "interfaces" },
+      { value: "10 s", label: "query timeout" },
+      { value: "RBAC", label: "3 roles" },
+    ],
+    architecture: {
+      components: ["React / Telegram", "FastAPI", "Gemini", "SQLGlot guard", "Read-only PostgreSQL", "Chart builder"],
+      flow: "Question → Prompt with schema + rules → Gemini writes SQL → SQLGlot check → Read-only run → Table + chart + explanation",
+      decisions: [
+        { choice: "Parse every query", reason: "A syntax-tree check rejects anything that isn't a single safe SELECT before it reaches the database." },
+        { choice: "Read-only user + timeout", reason: "Even a bad query can't change data or hold the database." },
+      ],
+      tradeoffs: "Grounding the schema in the prompt is simple and reliable for one database; it would need retrieval for many.",
+    },
+    featured: true,
+    accent: "amber",
   },
 ];
 
 // ─────────────────────────────────────────────
-// More work — smaller, description-only cards
+// More work — compact cards
 // ─────────────────────────────────────────────
 export const MORE_PROJECTS = [
   {
+    id: "agarsaas",
+    title: "AgarSaaS",
+    tagline: "B.Tech major project: an AI drone framework for agarwood plantations. I built the drone simulator, simulated sensors and the LightGBM model.",
+    stack: ["Python", "YOLOv8", "LightGBM", "FastAPI", "Streamlit"],
+    link: null as string | null,
+    linkLabel: "In progress",
+  },
+  {
+    id: "disruption-copilot",
+    title: "Disruption Copilot",
+    tagline: "Travel-disruption recovery assistant for Accurate Hackathon 2026 (team AI Avengers). I presented it and deployed it on Render + Neon.",
+    stack: ["React", "TypeScript", "FastAPI", "Postgres", "Groq", "Gemini"],
+    link: "https://github.com/sai-vidith/Accurate-Hackathon",
+    linkLabel: "View source",
+  },
+  {
+    id: "incois-pipeline",
+    title: "INCOIS Dictionary Pipeline",
+    tagline: "Turns 17 years of scientific annual reports into English–Hindi dictionaries with OCR, spaCy and an LLM router.",
+    stack: ["Python", "PyMuPDF", "Gemini Vision", "spaCy"],
+    link: "https://github.com/sai-vidith/incois",
+    linkLabel: "View source",
+  },
+  {
+    id: "ambulance-detection",
+    title: "Emergency Vehicle Detection",
+    tagline: "Custom-trained YOLOv8 model that spots ambulances in live video so traffic logic can react.",
+    stack: ["YOLOv8", "PyTorch", "OpenCV"],
+    link: "https://github.com/sai-vidith/Ambulance-Detection-using-YOLOv8",
+    linkLabel: "View source",
+  },
+  {
     id: "blog-app",
     title: "Blog App",
-    tagline: "Full-stack blog platform with auth, CRUD posts, and user management",
+    tagline: "Full-stack MERN blog with auth, posts and user management.",
     stack: ["MongoDB", "Express", "React", "Node.js"],
     link: "https://github.com/sai-vidith/Blog-App",
-    linkLabel: "View Source",
+    linkLabel: "View source",
   },
   {
     id: "vj-dataquesters-website",
     title: "VJ DataQuesters Website",
-    tagline: "College club website with event listings and registration, built while leading the club's technical initiatives",
-    stack: ["React", "JavaScript"],
-    link: "https://github.com/vjdataquesters/WebsiteESG",
-    linkLabel: "View Source",
+    tagline: "The club's production site with events and registrations; I ship features to it as Technical Head.",
+    stack: ["React", "Vite", "Tailwind"],
+    link: "https://github.com/vjdataquesters/Website",
+    linkLabel: "View source",
   },
 ];
 
@@ -148,49 +275,56 @@ export const RESEARCH = [
   {
     id: "greenwashing",
     title: "ESG Greenwashing Detection",
-    venue: "IEEE — submitted",
+    venue: "Submitted to IEEE TEMSMET 2025",
     description:
-      "Research applying Gradient Boosting to detect ESG greenwashing signals across 835 firms, using SHAP for interpretability and a Streamlit app to explore predictions.",
+      "A gradient-boosting pipeline that flags ESG greenwashing signals, with SHAP explanations and a Streamlit app to explore predictions.",
     stack: ["Python", "scikit-learn", "SHAP", "Streamlit"],
-    metrics: ["835 firms analysed", "F1 = 0.97", "SHAP-based interpretability"],
+    metrics: ["480 companies", "121 features", "F1 = 0.968"],
     link: null as string | null,
   },
 ];
 
 // ─────────────────────────────────────────────
-// Skills — grouped, no arbitrary numeric levels
+// Skills
 // ─────────────────────────────────────────────
 export const SKILLS = [
   {
     category: "Languages",
-    icon: "💻",
-    items: ["Python", "JavaScript", "TypeScript", "SQL", "Bash", "Java"],
+    icon: "code",
+    items: ["Python", "Java", "C++", "JavaScript", "TypeScript", "SQL"],
   },
   {
-    category: "AI / ML & Data",
-    icon: "🧠",
-    items: ["PyTorch", "HuggingFace", "YOLOv8", "RAG / ChromaDB", "NumPy", "Pandas", "Data Visualisation"],
+    category: "Backend & Web",
+    icon: "server",
+    items: ["FastAPI", "Node.js", "Express", "React", "Next.js", "REST", "WebSockets", "JWT"],
   },
   {
-    category: "Backend & APIs",
-    icon: "⚙️",
-    items: ["FastAPI", "Node.js", "Express.js", "REST APIs", "WebSockets", "MCP"],
+    category: "AI & Data",
+    icon: "brain",
+    items: ["RAG", "LangChain", "HuggingFace", "scikit-learn", "PyTorch", "YOLOv8", "spaCy"],
   },
   {
     category: "Databases",
-    icon: "🗄️",
-    items: ["PostgreSQL", "MongoDB", "MySQL", "Redis", "ChromaDB"],
+    icon: "database",
+    items: ["PostgreSQL", "Redis", "MongoDB", "ChromaDB", "Firestore"],
   },
   {
     category: "Cloud & DevOps",
-    icon: "☁️",
-    items: ["Docker", "Kubernetes (basics)", "Linux", "Nginx", "AWS (basics)", "GCP"],
+    icon: "cloud",
+    items: ["Google Cloud", "Docker", "Nginx", "Linux", "Ray", "Prometheus", "Grafana", "Vercel", "Render"],
   },
   {
-    category: "Tools",
-    icon: "🛠️",
-    items: ["Git", "GitHub", "JIRA", "Splunk (basics)"],
+    category: "Core CS",
+    icon: "cpu",
+    items: ["DSA", "OOP", "DBMS", "Operating Systems", "Computer Networks"],
   },
+];
+
+// Flat list for the scrolling marquee
+export const TECH_MARQUEE = [
+  "Python", "FastAPI", "Ray", "Next.js", "TypeScript", "PostgreSQL", "Redis", "Docker",
+  "ChromaDB", "LangChain", "Gemini", "Groq", "Google Cloud", "Prometheus", "Grafana",
+  "Node.js", "React", "PyTorch", "MongoDB", "Nginx",
 ];
 
 // ─────────────────────────────────────────────
@@ -198,22 +332,28 @@ export const SKILLS = [
 // ─────────────────────────────────────────────
 export const WORK_EXPERIENCE = [
   {
-    title: "Fullstack Intern",
-    organization: "Trovofi Pvt Ltd",
-    location: "trovofi.in",
-    period: "Oct 2025 – Dec 2025",
+    title: "AI/ML Project Intern",
+    organization: "INCOIS, Govt. of India",
+    location: "Hyderabad, India",
+    period: "Mar 2026 – May 2026",
     description:
-      "Built and shipped the frontend and backend for www.trovofi.in over a 3-month internship, including automated email workflows and database-backed storage for user data.",
-    highlights: ["Frontend + backend of trovofi.in", "Email automation with Nodemailer", "Firebase for data storage"],
+      "Built a Python pipeline that turns 17 years (2008–2025) of unstructured annual reports from Ministry of Earth Sciences institutes into English–Hindi scientific dictionaries.",
+    highlights: [
+      "PyMuPDF extraction with Gemini Vision OCR for scanned pages",
+      "spaCy term candidates + rule-based quality filters",
+      "Multi-provider LLM router with fallbacks for classification and definitions",
+      "Filtered and cached before every LLM call to control cost",
+      "Validated samples with domain scientists and documented the handover",
+    ],
   },
   {
-    title: "AI/ML Project Intern",
-    organization: "INCOIS (Indian National Centre for Ocean Information Services)",
-    location: "Hyderabad, India",
-    period: "Mar 2025 – May 2025",
+    title: "Full-Stack Intern",
+    organization: "Trovofi Pvt Ltd",
+    location: "Remote",
+    period: "Oct 2025 – Dec 2025",
     description:
-      "Designed and implemented an end-to-end Python data pipeline to ingest, process, and structure 17 years of domain-specific documents (2008–2025) — ETL across 100+ large-scale PDFs with OCR fallback for scanned documents. Automated document workflows to eliminate 40+ hours/month of manual effort, and maintained the pipeline end-to-end, diagnosing and fixing format-specific extraction failures.",
-    highlights: ["17 years of documents processed", "100+ PDFs, OCR fallback", "40+ hrs/month automated", "Worked directly with domain scientists"],
+      "Built and shipped the frontend and backend for trovofi.in over a three-month internship.",
+    highlights: ["Frontend + backend of trovofi.in", "Automated email workflows", "Firebase for data storage"],
   },
 ];
 
@@ -222,23 +362,40 @@ export const WORK_EXPERIENCE = [
 // ─────────────────────────────────────────────
 export const LEADERSHIP = [
   {
-    title: "Tech Lead",
+    title: "Technical Head",
     organization: "VJ DataQuesters",
     period: "2024 – Present",
-    description: "Led technical initiatives for a 200+ member community (50+ technical); shipped production features to the club platform and mentored junior members on engineering best practices.",
+    description:
+      "Lead technical work and ship features to the club's production website. Event Coordinator for the ML Challenge at Technovista 2k25 (9+ events, 600+ participants).",
   },
   {
-    title: "Runner-up",
+    title: "Winner",
     organization: "Technovista Hackathon",
-    period: "2024",
-    description: "Delivered a working AI-based system under time constraints, demonstrating end-to-end problem solving and team execution in a competitive setting.",
+    period: "",
+    description: "Built and pitched a working AI system against the clock with my team.",
   },
   {
     title: "Rank 47 / Top 100",
-    organization: "Competitive Programming Contest",
+    organization: "College coding contest",
     period: "",
-    description: "Solved 160+ problems across arrays, graphs, dynamic programming, and algorithms on LeetCode.",
+    description: "Plus 300+ LeetCode problems across arrays, graphs and dynamic programming.",
   },
+];
+
+export const ACHIEVEMENTS = [
+  { title: "Winner", event: "Technovista Hackathon", detail: "Won the hackathon with my team" },
+  { title: "0.978", event: "Amazon ML Challenge 2026", detail: "Leaderboard score on business entity resolution" },
+  { title: "Round 2", event: "HackWithInfy", detail: "Cleared Round 2 of Infosys' coding contest" },
+  { title: "Round 2", event: "ISRO Bharatiya Antariksh Hackathon 2026", detail: "Cleared Round 2 with a satellite cloud-removal problem" },
+  { title: "Round 2", event: "Adobe University Hackathon 2026", detail: "Reached Round 2" },
+  { title: "Rank 47", event: "College coding contest", detail: "Top 100, plus 300+ LeetCode problems" },
+];
+
+export const HACKATHONS = [
+  "Technovista (Winner)", "Amazon ML Challenge 2026", "Accurate Hackathon 2026", "ISRO BAH 2026",
+  "Adobe University Hackathon 2026", "HackWithInfy", "Eureka! 2026 (E-Cell IIT Bombay)",
+  "Google Cloud Rapid Agent Hackathon", "Odoo Hackathon '26", "Flipkart GRiD 8.0", "Code with Kiro",
+  "India AI Impact Buildathon", "VNR Design-A-Thon 2025", "VJ Hackathon 2024", "PromptWars",
 ];
 
 // ─────────────────────────────────────────────
@@ -254,24 +411,15 @@ export const EDUCATION = {
 
 // Combined timeline used by the terminal "About" view and Experience section
 export const EXPERIENCE = [
-  {
+  ...WORK_EXPERIENCE.map((w) => ({
     type: "work",
-    title: WORK_EXPERIENCE[0].title,
-    organization: WORK_EXPERIENCE[0].organization,
-    location: WORK_EXPERIENCE[0].location,
-    period: WORK_EXPERIENCE[0].period,
-    description: WORK_EXPERIENCE[0].description,
-    highlights: WORK_EXPERIENCE[0].highlights,
-  },
-  {
-    type: "work",
-    title: WORK_EXPERIENCE[1].title,
-    organization: WORK_EXPERIENCE[1].organization,
-    location: WORK_EXPERIENCE[1].location,
-    period: WORK_EXPERIENCE[1].period,
-    description: WORK_EXPERIENCE[1].description,
-    highlights: WORK_EXPERIENCE[1].highlights,
-  },
+    title: w.title,
+    organization: w.organization,
+    location: w.location,
+    period: w.period,
+    description: w.description,
+    highlights: w.highlights,
+  })),
   {
     type: "leadership",
     title: LEADERSHIP[0].title,
@@ -279,25 +427,7 @@ export const EXPERIENCE = [
     location: "Hyderabad, India",
     period: LEADERSHIP[0].period,
     description: LEADERSHIP[0].description,
-    highlights: ["200+ member community", "Production features shipped", "Mentored junior members"],
-  },
-  {
-    type: "achievement",
-    title: `${LEADERSHIP[1].title} — ${LEADERSHIP[1].organization}`,
-    organization: LEADERSHIP[1].organization,
-    location: "",
-    period: LEADERSHIP[1].period,
-    description: LEADERSHIP[1].description,
-    highlights: [],
-  },
-  {
-    type: "achievement",
-    title: `${LEADERSHIP[2].title} — LeetCode`,
-    organization: LEADERSHIP[2].organization,
-    location: "",
-    period: LEADERSHIP[2].period,
-    description: LEADERSHIP[2].description,
-    highlights: ["160+ problems solved"],
+    highlights: ["Ships to the club's production site", "ML Challenge coordinator, Technovista 2k25", "600+ participants across 9+ events"],
   },
   {
     type: "education",
@@ -311,37 +441,38 @@ export const EXPERIENCE = [
 ];
 
 export const CERTIFICATIONS = [
-  { name: "AI Fundamentals", issuer: "IBM SkillsBuild / Cisco" },
-  { name: "Prompt Design in Vertex AI", issuer: "Google Cloud" },
-  { name: "SQL", issuer: "HackerRank" },
+  { name: "Associate Cloud Engineer", issuer: "Google Cloud", featured: true },
+  { name: "Prompt Design in Vertex AI", issuer: "Google Cloud", featured: false },
+  { name: "AI Fundamentals", issuer: "IBM SkillsBuild", featured: false },
+  { name: "SQL", issuer: "HackerRank", featured: false },
 ];
 
 export const SYSTEM_PHILOSOPHY = [
   {
     title: "Design for failure",
-    description: "Every system will fail. Design with circuit breakers, retry logic, and graceful degradation from day one.",
+    description: "Assume every dependency fails. Queues, retries, timeouts and fallbacks go in on day one.",
     icon: "🛡️",
   },
   {
-    title: "Cache aggressively, invalidate carefully",
-    description: "Cache at the right layer. Redis for hot data, CDN for static, in-memory for computed values. TTL > manual invalidation.",
-    icon: "⚡",
+    title: "Guard the model",
+    description: "LLM output is untrusted input: validate it, parse it, and give it the least privilege it needs.",
+    icon: "🧪",
   },
   {
     title: "APIs are contracts",
-    description: "API design is product design. Version from v1, document everything, never break backwards compatibility in production.",
+    description: "Version from v1, validate at the edge, and never break a client in production.",
     icon: "📐",
   },
   {
-    title: "Measure, then optimize",
-    description: "Premature optimization is the root of all evil. Profile first, then optimize the actual bottleneck with data.",
+    title: "Measure, then optimise",
+    description: "Dashboards before guesses. Profile the real bottleneck, then fix that.",
     icon: "📊",
   },
 ];
 
 export const CURRENTLY_LEARNING = [
-  "Kubernetes & container orchestration at scale",
-  "LLM fine-tuning & RLHF workflows",
-  "Diffusion-based video generation (ComfyUI)",
-  "Distributed systems at cluster scale",
+  "Agent tooling with MCP and LLM evaluation",
+  "Distributed training with PyTorch DDP at cluster scale",
+  "System design for high-throughput backends",
+  "Drone simulation and perception for AgarSaaS",
 ];
