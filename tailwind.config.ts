@@ -13,8 +13,14 @@ const config: Config = {
         mono: ['var(--font-jetbrains)', 'JetBrains Mono', 'Fira Code', 'monospace'],
         display: ['var(--font-display)', 'var(--font-inter)', 'Inter', 'system-ui', 'sans-serif'],
         accent: ['var(--font-accent)', 'Playfair Display', 'Georgia', 'serif'],
+        serif: ['var(--font-serif)', 'Instrument Serif', 'Georgia', 'serif'],
       },
       colors: {
+        ink: '#07070a',
+        lime: '#c8ff4d',
+        violet: '#9b8cff',
+        sky2: '#5ee7ff',
+        amber2: '#ffb547',
         bg: {
           primary: '#050505',
           secondary: '#0a0a0a',
@@ -23,6 +29,7 @@ const config: Config = {
         },
         accent: {
           cyan: '#00F3FF', // Crisp technical cyan instead of soft neon cyan
+          blue: '#3B82F6',
           green: '#00FF41', // Matrix green for terminal
           purple: '#8B5CF6',
           pink: '#ec4899',

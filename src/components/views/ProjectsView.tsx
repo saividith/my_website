@@ -223,7 +223,7 @@ export default function ProjectsView({ onBack }: ProjectsViewProps) {
           {MORE_PROJECTS.map((project) => (
             <a
               key={project.id}
-              href={project.link}
+              href={project.link ?? undefined}
               target="_blank"
               rel="noopener noreferrer"
               className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06]

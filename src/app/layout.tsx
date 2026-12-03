@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Playfair_Display, Space_Grotesk } from "next/font/google";
+import { Inter, JetBrains_Mono, Instrument_Serif, Space_Grotesk } from "next/font/google";
 import "@/styles/globals.css";
 
 // Primary UI font — clean, modern, high readability
@@ -24,18 +24,19 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-// Accent / signature font — limited use for signature and highlights
-const playfair = Playfair_Display({
+// Serif accent font — italic highlights in headings
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-accent",
+  variable: "--font-serif",
   display: "swap",
+  weight: "400",
   style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
-  title: "Sai Vidith — Backend & AI Engineer",
+  title: "Sai Vidith — AI & Backend Engineer",
   description:
-    "Portfolio of Gouribhatla Sai Vidith — Backend Engineer and AI systems builder. Explore projects, system design, and engineering philosophy.",
+    "Gouribhatla Sai Vidith builds AI systems and the infrastructure they run on: a production GPU cluster, RAG assistants, multi-agent platforms and data pipelines. Open to SDE and AI engineering roles (2027).",
   keywords: [
     "Sai Vidith",
     "Backend Engineer",
@@ -43,6 +44,9 @@ export const metadata: Metadata = {
     "Portfolio",
     "System Design",
     "Interactive Portfolio",
+    "GPU Cluster",
+    "RAG",
+    "Google Cloud Associate Cloud Engineer",
   ],
   authors: [{ name: "Gouribhatla Sai Vidith" }],
   creator: "Sai Vidith",
@@ -51,15 +55,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://saividith.tech",
-    siteName: "Sai Vidith — Backend & AI Engineer",
-    title: "Sai Vidith — Backend & AI Engineer",
+    siteName: "Sai Vidith",
+    title: "Sai Vidith — AI & Backend Engineer",
     description:
-      "Explore projects, system design, and engineering philosophy.",
+      "I build AI systems and the infra they run on.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sai Vidith — Backend & AI Engineer",
-    description: "Backend & AI Engineer — projects, system design, and engineering philosophy.",
+    title: "Sai Vidith — AI & Backend Engineer",
+    description: "I build AI systems and the infra they run on.",
     creator: "@saividith",
   },
   robots: "index, follow",
@@ -77,8 +81,8 @@ export default function RootLayout({
           ${inter.variable}
           ${spaceGrotesk.variable}
           ${jetbrainsMono.variable}
-          ${playfair.variable}
-          font-sans bg-[#02040A] text-text-primary antialiased
+          ${instrumentSerif.variable}
+          font-sans bg-[#07070a] text-text-primary antialiased
         `}
       >
         {children}

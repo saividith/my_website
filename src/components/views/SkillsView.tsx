@@ -24,7 +24,7 @@ export default function SkillsView({ onBack }: SkillsViewProps) {
                 hover:border-white/[0.1] transition-all duration-300"
             >
               <div className="flex items-center gap-3 mb-5">
-                <span className="text-lg">{category.icon}</span>
+                
                 <h3 className="font-display text-base font-semibold text-white">
                   {category.category}
                 </h3>

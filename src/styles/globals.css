@@ -399,3 +399,126 @@ body {
 :root {
   --accent-blue: #3b82f6;
 }
+
+/* ========================================
+   v2 design system (Dec 2026 redesign)
+   ======================================== */
+:root {
+  --ink: #07070a;
+  --lime: #c8ff4d;
+  --violet: #9b8cff;
+  --cyan2: #5ee7ff;
+  --amber: #ffb547;
+}
+
+::selection { background: rgba(200,255,77,0.85); color: #07070a; }
+
+.font-serif-accent {
+  font-family: var(--font-serif), 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Aurora background */
+.aurora {
+  position: fixed;
+  inset: -20% -10% auto -10%;
+  height: 120vh;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(80px) saturate(140%);
+  opacity: 0.55;
+  background:
+    radial-gradient(40% 35% at 18% 20%, rgba(155,140,255,0.35), transparent 70%),
+    radial-gradient(35% 30% at 82% 12%, rgba(94,231,255,0.22), transparent 70%),
+    radial-gradient(30% 30% at 60% 55%, rgba(200,255,77,0.10), transparent 70%);
+  animation: auroraShift 22s ease-in-out infinite alternate;
+}
+@keyframes auroraShift {
+  0% { transform: translate3d(0,0,0) scale(1); }
+  50% { transform: translate3d(3%, -2%, 0) scale(1.05); }
+  100% { transform: translate3d(-3%, 2%, 0) scale(1); }
+}
+
+/* Fine dot grid that fades out */
+.dot-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+
+/* Grain */
+.grain::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Surfaces */
+.surface {
+  background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015));
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 24px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+/* Spotlight that follows the cursor (set --x/--y in JS) */
+.spotlight { position: relative; isolation: isolate; }
+.spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), var(--spot, rgba(200,255,77,0.10)), transparent 45%);
+}
+.spotlight:hover::before { opacity: 1; }
+.spotlight::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(300px circle at var(--x, 50%) var(--y, 50%), var(--spot-border, rgba(200,255,77,0.55)), transparent 40%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.spotlight:hover::after { opacity: 1; }
+
+/* Marquee */
+.marquee { mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.marquee-track { display: flex; width: max-content; animation: marquee 40s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-track.reverse { animation-direction: reverse; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Animated flow line in architecture diagrams */
+.flow-line {
+  background: linear-gradient(90deg, rgba(255,255,255,0.08) 0%, var(--flow, #c8ff4d) 50%, rgba(255,255,255,0.08) 100%);
+  background-size: 200% 100%;
+  animation: flow 2.4s linear infinite;
+}
+@keyframes flow { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+.text-balance { text-wrap: balance; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora, .marquee-track, .flow-line { animation: none !important; }
+  html { scroll-behavior: auto; }
+}
